@@ -9,7 +9,8 @@ describe("anchor-mplxcore-q4-25", () => {
   // Configure the client to use the local cluster.
   const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider);
-  const program = anchor.workspace.AnchorMplxcoreQ425 as Program<AnchorMplxcoreQ425>;
+  const program = anchor.workspace
+    .AnchorMplxcoreQ425 as Program<AnchorMplxcoreQ425>;
   const connection = provider.connection;
 
   // Accounts
@@ -21,13 +22,16 @@ describe("anchor-mplxcore-q4-25", () => {
   const unauthorizedAuthority = Keypair.generate();
   const invalidCollection = Keypair.generate();
 
-
   console.log(`payer / system_wallet ${payer.publicKey.toString()}`);
   console.log(`creator ${creator.publicKey.toString()}`);
-  console.log(`nonWhitelistedCreator ${nonWhitelistedCreator.publicKey.toString()}`);
+  console.log(
+    `nonWhitelistedCreator ${nonWhitelistedCreator.publicKey.toString()}`,
+  );
   console.log(`collection ${collection.publicKey.toString()}`);
   console.log(`asset ${asset.publicKey.toString()}`);
-  console.log(`unauthorizedAuthority ${unauthorizedAuthority.publicKey.toString()}`);
+  console.log(
+    `unauthorizedAuthority ${unauthorizedAuthority.publicKey.toString()}`,
+  );
   console.log(`invalidCollection ${invalidCollection.publicKey.toString()}`);
 
   // PDAs
@@ -36,40 +40,50 @@ describe("anchor-mplxcore-q4-25", () => {
   let programDataAccount: PublicKey;
   let invalidCollectionAuthorityPda: PublicKey;
 
-
   before(async () => {
     // Fund accounts
     await provider.connection.requestAirdrop(creator.publicKey, 2_000_000_000); // 2 SOL
-    await provider.connection.requestAirdrop(nonWhitelistedCreator.publicKey, 2_000_000_000);
-    await provider.connection.requestAirdrop(unauthorizedAuthority.publicKey, 2_000_000_000);
+    await provider.connection.requestAirdrop(
+      nonWhitelistedCreator.publicKey,
+      2_000_000_000,
+    );
+    await provider.connection.requestAirdrop(
+      unauthorizedAuthority.publicKey,
+      2_000_000_000,
+    );
     await new Promise((resolve) => setTimeout(resolve, 500)); // Wait for airdrops
 
     // Derive PDAs
     whitelistedCreatorsPda = PublicKey.findProgramAddressSync(
       [Buffer.from("whitelist")],
-      program.programId
+      program.programId,
     )[0];
     console.log(`whitelistedCreatorsPda ${whitelistedCreatorsPda.toString()}`);
 
     collectionAuthorityPda = PublicKey.findProgramAddressSync(
       [Buffer.from("collection_authority"), collection.publicKey.toBuffer()],
-      program.programId
+      program.programId,
     )[0];
     console.log(`collectionAuthorityPda ${collectionAuthorityPda.toString()}`);
 
     invalidCollectionAuthorityPda = PublicKey.findProgramAddressSync(
-      [Buffer.from("collection_authority"), invalidCollection.publicKey.toBuffer()],
-      program.programId
+      [
+        Buffer.from("collection_authority"),
+        invalidCollection.publicKey.toBuffer(),
+      ],
+      program.programId,
     )[0];
-    console.log(`invalidCollectionAuthorityPda ${invalidCollectionAuthorityPda.toString()}`);
+    console.log(
+      `invalidCollectionAuthorityPda ${invalidCollectionAuthorityPda.toString()}`,
+    );
 
     // Derive ProgramData PDA using the BPF Loader Upgradeable program ID BPFLoaderUpgradeab1e11111111111111111111111
-    const BPF_LOADER_UPGRADEABLE_PROGRAM_ID = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
+    const BPF_LOADER_UPGRADEABLE_PROGRAM_ID = new PublicKey(
+      "BPFLoaderUpgradeab1e11111111111111111111111",
+    );
     programDataAccount = PublicKey.findProgramAddressSync(
-      [
-        program.programId.toBuffer(),
-      ],
-      BPF_LOADER_UPGRADEABLE_PROGRAM_ID
+      [program.programId.toBuffer()],
+      BPF_LOADER_UPGRADEABLE_PROGRAM_ID,
     )[0];
     console.log(`programDataAccount ${programDataAccount.toString()}`);
     // Verify ProgramData exists after deployment
@@ -102,13 +116,14 @@ describe("anchor-mplxcore-q4-25", () => {
         }
       }
 
-      const whitelistedCreators = await program.account.whitelistedCreators.fetch(whitelistedCreatorsPda);
+      const whitelistedCreators =
+        await program.account.whitelistedCreators.fetch(whitelistedCreatorsPda);
       console.log(`whitelistedCreators ${whitelistedCreators.creators}`);
       const creatorPubkeyStr = creator.publicKey.toString();
       assert.include(
-        whitelistedCreators.creators.map(c => c.toString()),
+        whitelistedCreators.creators.map((c) => c.toString()),
         creatorPubkeyStr,
-        "Creator should be whitelisted"
+        "Creator should be whitelisted",
       );
     });
   });
@@ -145,9 +160,17 @@ describe("anchor-mplxcore-q4-25", () => {
           console.log("No logs available in the error.");
         }
       }
-      const collectionAuthority = await program.account.collectionAuthority.fetch(collectionAuthorityPda);
-      assert.equal(collectionAuthority.creator.toString(), creator.publicKey.toString(), "Creator should be the collection authority");
-      assert.equal(collectionAuthority.collection.toString(), collection.publicKey.toString());
+      const collectionAuthority =
+        await program.account.collectionAuthority.fetch(collectionAuthorityPda);
+      assert.equal(
+        collectionAuthority.creator.toString(),
+        creator.publicKey.toString(),
+        "Creator should be the collection authority",
+      );
+      assert.equal(
+        collectionAuthority.collection.toString(),
+        collection.publicKey.toString(),
+      );
       assert.equal(collectionAuthority.nftName, args.nftName);
       assert.equal(collectionAuthority.nftUri, args.nftUri);
     });
@@ -200,7 +223,6 @@ describe("anchor-mplxcore-q4-25", () => {
         })
         .signers([asset])
         .rpc();
-
     });
 
     it("Fails to mint with invalid collection", async () => {
@@ -222,7 +244,11 @@ describe("anchor-mplxcore-q4-25", () => {
           .rpc();
         assert.fail("Should have failed with invalid collection");
       } catch (err) {
-        assert.equal(err.error.errorCode.code, "InvalidCollection", "Expected InvalidCollection error");
+        assert.equal(
+          err.error.errorCode.code,
+          "InvalidCollection",
+          "Expected InvalidCollection error",
+        );
       }
     });
   });
@@ -241,7 +267,6 @@ describe("anchor-mplxcore-q4-25", () => {
         })
         .signers([creator])
         .rpc();
-
     });
 
     it("Fails to freeze with unauthorized authority", async () => {
@@ -260,7 +285,11 @@ describe("anchor-mplxcore-q4-25", () => {
           .rpc();
         assert.fail("Should have failed with unauthorized authority");
       } catch (err) {
-        assert.equal(err.error.errorCode.code, "NotAuthorized", "Expected NotAuthorized error");
+        assert.equal(
+          err.error.errorCode.code,
+          "NotAuthorized",
+          "Expected NotAuthorized error",
+        );
       }
     });
   });
@@ -279,7 +308,6 @@ describe("anchor-mplxcore-q4-25", () => {
         })
         .signers([creator])
         .rpc();
-
     });
 
     it("Fails to thaw with unauthorized authority", async () => {
@@ -298,7 +326,11 @@ describe("anchor-mplxcore-q4-25", () => {
           .rpc();
         assert.fail("Should have failed with unauthorized authority");
       } catch (err) {
-        assert.equal(err.error.errorCode.code, "NotAuthorized", "Expected NotAuthorized error");
+        assert.equal(
+          err.error.errorCode.code,
+          "NotAuthorized",
+          "Expected NotAuthorized error",
+        );
       }
     });
   });

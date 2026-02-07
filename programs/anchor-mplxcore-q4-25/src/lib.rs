@@ -11,6 +11,8 @@ declare_id!("3feeK7HhTHmmr9ofcsNSb5QjQ6c8Vyhsko6E377Eo2yC");
 
 #[program]
 pub mod anchor_mplxcore_q4_25 {
+    use mpl_core::types::UpdateAuthority;
+
     use super::*;
 
     pub fn whitelist_creator(ctx: Context<WhitelistCreator>) -> Result<()> {
@@ -25,15 +27,17 @@ pub mod anchor_mplxcore_q4_25 {
         ctx.accounts.mint_nft()
     }
 
-    // pub fn freeze_nft(ctx: Context<FreezeNft>) -> Result<()> {
-    //     ctx.accounts.freeze_nft()
-    // }
+    pub fn freeze_nft(ctx: Context<FreezeNft>) -> Result<()> {
+        ctx.accounts.freeze_nft()
+    }
 
-    // pub fn thaw_nft(ctx: Context<ThawNft>) -> Result<()> {
-    //     ctx.accounts.thaw_nft()
-    // }
+    pub fn thaw_nft(ctx: Context<ThawNft>) -> Result<()> {
+        ctx.accounts.thaw_nft()
+    }
 
-    // pub fn thaw_nft(ctx: Context<UpdateNft>, new_name: String) -> Result<()> {
-    //     ctx.accounts.update_nft(new_name)
+    // pub fn update_nft(ctx: Context<UpdateNft>, new_name: Option<String>, new_uri: Option<String>,
+    //     new_collection: Option<&AccountInfo<'_>>,  
+    //     new_update_authority: Option<UpdateAuthority>) -> Result<()> {
+    //     ctx.accounts.update_nft(new_name, new_uri, new_collection, new_update_authority)
     // }
 }
